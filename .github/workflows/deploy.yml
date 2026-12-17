@@ -1,0 +1,38 @@
+# Builds Boxel 3D and publishes it to GitHub Pages
+name: Deploy game
+
+on:
+  push:                 # runs every time you save a change
+    branches: [main, master]
+  workflow_dispatch:    # adds a manual "Run workflow" button
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # Step 1: build the game into the dist folder
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # Step 2: put the dist folder online
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
